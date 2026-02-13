@@ -8,177 +8,163 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
-* {
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Orbitron', sans-serif;
+body{
+margin:0;
+background:#0a0f1c;
+color:white;
+font-family:'Orbitron',sans-serif;
 }
-
-body {
-    background:#0a0f1c;
-    color:white;
+header{
+background:#111827;
+padding:15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
 }
-
-header {
-    background:#0f172a;
-    padding:20px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    border-bottom:1px solid #1e293b;
+button{
+background:#00ffcc;
+border:none;
+padding:8px 12px;
+cursor:pointer;
+margin:5px;
+border-radius:6px;
 }
-
-.logo {
-    font-size:22px;
-    color:#00ffcc;
-    font-weight:700;
+input{
+padding:8px;
+margin:5px;
+border-radius:6px;
+border:none;
 }
-
-nav a {
-    margin-left:20px;
-    text-decoration:none;
-    color:#94a3b8;
-    transition:.3s;
+.card{
+background:#111827;
+padding:20px;
+margin:20px;
+border-radius:12px;
 }
-
-nav a:hover {
-    color:#00ffcc;
-}
-
-.container {
-    padding:30px;
-}
-
-.market-grid {
-    display:grid;
-    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
-    gap:20px;
-}
-
-.card {
-    background:#111827;
-    padding:20px;
-    border-radius:12px;
-    border:1px solid #1f2937;
-    transition:.3s;
-}
-
-.card:hover {
-    transform:translateY(-5px);
-    border-color:#00ffcc;
-}
-
-.symbol {
-    font-size:18px;
-    margin-bottom:10px;
-}
-
-.price {
-    font-size:24px;
-    font-weight:bold;
-}
-
-.green { color:#00ff88; }
-.red { color:#ff4d4d; }
-
-.chart {
-    height:120px;
-    margin-top:15px;
-    background:linear-gradient(to top, #00ffcc33, transparent);
-    border-radius:8px;
-    position:relative;
-    overflow:hidden;
-}
-
-.line {
-    position:absolute;
-    bottom:0;
-    width:200%;
-    height:2px;
-    background:#00ffcc;
-    animation:move 4s linear infinite;
-}
-
-@keyframes move {
-    from { left:-100%; }
-    to { left:0; }
-}
-
-footer {
-    text-align:center;
-    padding:20px;
-    color:#64748b;
-    border-top:1px solid #1e293b;
-    margin-top:40px;
-}
+.green{color:#00ff88;}
+.red{color:#ff4d4d;}
+.hidden{display:none;}
 </style>
 </head>
-
 <body>
 
 <header>
-    <div class="logo">GLOBALTRADE PRO</div>
-    <nav>
-        <a href="#">Markets</a>
-        <a href="#">Portfolio</a>
-        <a href="#">Analytics</a>
-        <a href="#">Login</a>
-    </nav>
+<h2>GLOBALTRADE PRO</h2>
+<div>
+<button onclick="showDashboard()">Dashboard</button>
+<button onclick="showAdmin()">Admin</button>
+<button onclick="logout()">Logout</button>
+</div>
 </header>
 
-<div class="container">
+<!-- LOGIN -->
+<div id="loginPage" class="card">
+<h3>Enter Access Key</h3>
+<input id="loginKey" placeholder="Enter Key">
+<button onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</div>
 
-    <h2 style="margin-bottom:20px;">Live Market Overview</h2>
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
 
-    <div class="market-grid">
-        <div class="card">
-            <div class="symbol">BTC / USD</div>
-            <div class="price green" id="btc">43,210.55</div>
-            <div class="chart"><div class="line"></div></div>
-        </div>
+<div class="card">
+<h3>BTC/USD: $<span id="btcPrice">Loading...</span></h3>
+<h3>Balance: $<span id="balance">0</span></h3>
+<button onclick="trade('BUY')">BUY $100</button>
+<button onclick="trade('SELL')">SELL $100</button>
+</div>
 
-        <div class="card">
-            <div class="symbol">ETH / USD</div>
-            <div class="price red" id="eth">3,210.12</div>
-            <div class="chart"><div class="line"></div></div>
-        </div>
+<div class="card">
+<h3>Trade History</h3>
+<div id="history"></div>
+</div>
 
-        <div class="card">
-            <div class="symbol">NASDAQ</div>
-            <div class="price green" id="nasdaq">15,102.44</div>
-            <div class="chart"><div class="line"></div></div>
-        </div>
-
-        <div class="card">
-            <div class="symbol">S&P 500</div>
-            <div class="price green" id="sp">5,102.19</div>
-            <div class="chart"><div class="line"></div></div>
-        </div>
-    </div>
+<div class="card">
+<h3>Leaderboard</h3>
+<div id="leaderboard"></div>
+</div>
 
 </div>
 
-<footer>
-© 2026 GlobalTrade Pro – Advanced Financial Analytics Platform
-</footer>
+<!-- ADMIN -->
+<div id="adminPanel" class="hidden card">
+<h3>Admin Panel</h3>
+<input id="newKey" placeholder="New Key">
+<input id="startBalance" placeholder="Starting Balance">
+<button onclick="createUser()">Create User</button>
+</div>
 
 <script>
-function randomUpdate(id, base) {
-    let element = document.getElementById(id);
-    setInterval(() => {
-        let change = (Math.random() * 100 - 50).toFixed(2);
-        let newPrice = (base + parseFloat(change)).toFixed(2);
-        element.innerText = newPrice;
-        element.className = "price " + (change >= 0 ? "green" : "red");
-    }, 2000);
+let currentUser = null;
+let btcPrice = 0;
+
+// REAL BTC PRICE (CoinGecko)
+async function fetchBTC(){
+try{
+const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd");
+const data = await res.json();
+btcPrice = data.bitcoin.usd;
+document.getElementById("btcPrice").innerText = btcPrice;
+}catch(e){
+document.getElementById("btcPrice").innerText="API Error";
+}
+}
+setInterval(fetchBTC,5000);
+fetchBTC();
+
+// USER STORAGE
+function getUsers(){
+return JSON.parse(localStorage.getItem("users")) || {};
+}
+function saveUsers(users){
+localStorage.setItem("users",JSON.stringify(users));
 }
 
-randomUpdate("btc", 43210);
-randomUpdate("eth", 3210);
-randomUpdate("nasdaq", 15100);
-randomUpdate("sp", 5100);
-</script>
+// LOGIN
+function login(){
+let key = document.getElementById("loginKey").value;
+let users = getUsers();
 
-</body>
-</html>
+if(users[key]){
+currentUser = key;
+localStorage.setItem("currentUser",key);
+showDashboard();
+}else{
+document.getElementById("loginMsg").innerText="Invalid Key";
+}
+}
+
+// AUTO LOGIN
+if(localStorage.getItem("currentUser")){
+currentUser = localStorage.getItem("currentUser");
+showDashboard();
+}
+
+// DASHBOARD
+function showDashboard(){
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("adminPanel").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+updateUI();
+}
+
+function showAdmin(){
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("adminPanel").classList.remove("hidden");
+}
+
+function logout(){
+localStorage.removeItem("currentUser");
+location.reload();
+}
+
+function updateUI(){
+let users = getUsers();
+let user = users[currentUser];
+document.getElementById("balance").innerText = user.balance;
+
+let historyHTML="";
+user.trades.forEach(t=>{
+historyHTML += `<div>${t.type}
