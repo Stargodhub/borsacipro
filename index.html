@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlobalTrade Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Orbitron', sans-serif;
+}
+
+body {
+    background:#0a0f1c;
+    color:white;
+}
+
+header {
+    background:#0f172a;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #1e293b;
+}
+
+.logo {
+    font-size:22px;
+    color:#00ffcc;
+    font-weight:700;
+}
+
+nav a {
+    margin-left:20px;
+    text-decoration:none;
+    color:#94a3b8;
+    transition:.3s;
+}
+
+nav a:hover {
+    color:#00ffcc;
+}
+
+.container {
+    padding:30px;
+}
+
+.market-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.card {
+    background:#111827;
+    padding:20px;
+    border-radius:12px;
+    border:1px solid #1f2937;
+    transition:.3s;
+}
+
+.card:hover {
+    transform:translateY(-5px);
+    border-color:#00ffcc;
+}
+
+.symbol {
+    font-size:18px;
+    margin-bottom:10px;
+}
+
+.price {
+    font-size:24px;
+    font-weight:bold;
+}
+
+.green { color:#00ff88; }
+.red { color:#ff4d4d; }
+
+.chart {
+    height:120px;
+    margin-top:15px;
+    background:linear-gradient(to top, #00ffcc33, transparent);
+    border-radius:8px;
+    position:relative;
+    overflow:hidden;
+}
+
+.line {
+    position:absolute;
+    bottom:0;
+    width:200%;
+    height:2px;
+    background:#00ffcc;
+    animation:move 4s linear infinite;
+}
+
+@keyframes move {
+    from { left:-100%; }
+    to { left:0; }
+}
+
+footer {
+    text-align:center;
+    padding:20px;
+    color:#64748b;
+    border-top:1px solid #1e293b;
+    margin-top:40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">GLOBALTRADE PRO</div>
+    <nav>
+        <a href="#">Markets</a>
+        <a href="#">Portfolio</a>
+        <a href="#">Analytics</a>
+        <a href="#">Login</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h2 style="margin-bottom:20px;">Live Market Overview</h2>
+
+    <div class="market-grid">
+        <div class="card">
+            <div class="symbol">BTC / USD</div>
+            <div class="price green" id="btc">43,210.55</div>
+            <div class="chart"><div class="line"></div></div>
+        </div>
+
+        <div class="card">
+            <div class="symbol">ETH / USD</div>
+            <div class="price red" id="eth">3,210.12</div>
+            <div class="chart"><div class="line"></div></div>
+        </div>
+
+        <div class="card">
+            <div class="symbol">NASDAQ</div>
+            <div class="price green" id="nasdaq">15,102.44</div>
+            <div class="chart"><div class="line"></div></div>
+        </div>
+
+        <div class="card">
+            <div class="symbol">S&P 500</div>
+            <div class="price green" id="sp">5,102.19</div>
+            <div class="chart"><div class="line"></div></div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+© 2026 GlobalTrade Pro – Advanced Financial Analytics Platform
+</footer>
+
+<script>
+function randomUpdate(id, base) {
+    let element = document.getElementById(id);
+    setInterval(() => {
+        let change = (Math.random() * 100 - 50).toFixed(2);
+        let newPrice = (base + parseFloat(change)).toFixed(2);
+        element.innerText = newPrice;
+        element.className = "price " + (change >= 0 ? "green" : "red");
+    }, 2000);
+}
+
+randomUpdate("btc", 43210);
+randomUpdate("eth", 3210);
+randomUpdate("nasdaq", 15100);
+randomUpdate("sp", 5100);
+</script>
+
+</body>
+</html>
